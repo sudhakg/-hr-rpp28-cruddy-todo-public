@@ -38,8 +38,34 @@ const writeCounter = (count, callback) => {
 
 // Public API - Fix this function //////////////////////////////////////////////
 
-exports.getNextUniqueId = () => {
-  counter = counter + 1;
+exports.getNextUniqueId = (callback) => {
+  readCounter((err, counterFromFile) => {
+    if (err) {
+      callback(null, 0);
+    } else {
+      counterFromFile = Number(counterFromFile);
+      counterFromFile = counterFromFile + 1;
+      writeCounter(counterFromFile, (err, data) => {
+        if (err) {
+          console.log('Error while writing to file');
+        } else {
+          callback(null, data);
+        }
+      });
+    }
+  });
+
+  // fs.readFile(exports.counterFile, (err, counterFromFile) => {
+  //   if (err) {
+  //     callback(null, 0);
+  //   } else {
+  //     counterFromFile = Number(counterFromFile);
+  //     counterFromFile = counterFromFile + 1;
+  //     writeCounter(zeroPaddedNumber(counterFromFile), callback);
+  //     // callback(null, Number(counter));
+  //   }
+  // });
+
   return zeroPaddedNumber(counter);
 };
 
