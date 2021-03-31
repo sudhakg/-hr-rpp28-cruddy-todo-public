@@ -26,10 +26,17 @@ exports.create = (text, callback) => {
 };
 
 exports.readAll = (callback) => {
-  var data = _.map(items, (text, id) => {
-    return { id, text };
+  fs.readdir(exports.dataDir, (err, fileNames) => {
+    if (err) {
+      console.log('Error in readAll: ', err);
+    } else {
+      var data = _.map(fileNames, (text) => {
+        text = text.slice(0, 5);
+        return { id: text, text: text };
+      });
+      callback(null, data);
+    }
   });
-  callback(null, data);
 };
 
 exports.readOne = (id, callback) => {
