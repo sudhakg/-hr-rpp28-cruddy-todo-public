@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const sprintf = require('sprintf-js').sprintf;
 
-var counter = 0;
+// var counter = 0;
 
 // Private helper functions ////////////////////////////////////////////////////
 
@@ -55,18 +55,7 @@ exports.getNextUniqueId = (callback) => {
     }
   });
 
-  // fs.readFile(exports.counterFile, (err, counterFromFile) => {
-  //   if (err) {
-  //     callback(null, 0);
-  //   } else {
-  //     counterFromFile = Number(counterFromFile);
-  //     counterFromFile = counterFromFile + 1;
-  //     writeCounter(zeroPaddedNumber(counterFromFile), callback);
-  //     // callback(null, Number(counter));
-  //   }
-  // });
-
-  return zeroPaddedNumber(counter);
+  // return zeroPaddedNumber(counterFromFile);
 };
 
 
