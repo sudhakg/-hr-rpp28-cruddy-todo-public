@@ -40,12 +40,17 @@ exports.readAll = (callback) => {
 };
 
 exports.readOne = (id, callback) => {
-  var text = items[id];
-  if (!text) {
-    callback(new Error(`No item with id: ${id}`));
-  } else {
-    callback(null, { id, text });
-  }
+  // var text = items[id];
+  var filePath = path.join(exports.dataDir, `${id}.txt`);
+  fs.readFile(filePath, (err, fileContent) => {
+    if (err) {
+      callback(new Error(`No item with id: ${id}`));
+    } else {
+      console.log('fileContent buffer to string: ', fileContent.toString());
+      callback(null, { id: id, text: fileContent.toString() });
+    }
+  });
+
 };
 
 exports.update = (id, text, callback) => {
