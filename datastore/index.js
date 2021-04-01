@@ -54,14 +54,47 @@ exports.readOne = (id, callback) => {
 };
 
 exports.update = (id, text, callback) => {
-  var item = items[id];
-  if (!item) {
-    callback(new Error(`No item with id: ${id}`));
-  } else {
-    items[id] = text;
-    callback(null, { id, text });
-  }
+  // var item = items[id];
+  // if (!item) {
+  //   callback(new Error(`No item with id: ${id}`));
+  // } else {
+  //   items[id] = text;
+  //   callback(null, { id, text });
+  // }
+
+  // exports.readAll()
+  exports.readAll((err, todoList) => {
+    if (err) {
+      console.log('Failed Reading the todolist: ', err);
+
+    } else {
+      console.log('Reading the todolist: ', todoList);
+      var filePath = path.join(exports.dataDir, `${id}.txt`);
+      var fileFound = false;
+
+      for (var i = 0; i < todoList.length; i++) {
+        if (todoList[i].id === id) {
+          fileFound = true;
+          fs.writeFile(filePath, text, (err) => {
+            if (err) {
+              callback(new Error(`File not updated: ${id}`));
+            } else {
+              console.log('id: ', id);
+              console.log('text: ', text);
+              callback(null, { id: id, text: text });
+            }
+          });
+        }
+      }
+      if (!fileFound) {
+        callback(new Error(`No item with id: ${id}`));
+      }
+    }
+  });
+
 };
+
+
 
 exports.delete = (id, callback) => {
   var item = items[id];
