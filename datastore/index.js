@@ -2,6 +2,8 @@ const fs = require('fs');
 const path = require('path');
 const _ = require('underscore');
 const counter = require('./counter');
+var Promise = require('bluebird');
+const readFilePromise = Promise.promisify(fs.readFile);
 
 var items = {};
 
@@ -24,19 +26,35 @@ exports.create = (text, callback) => {
   });
 };
 
+exports.createAsync = Promise.promisify(exports.create);
+
 exports.readAll = (callback) => {
   fs.readdir(exports.dataDir, (err, fileNames) => {
     if (err) {
       console.log('Error in readAll: ', err);
-    } else {
-      var data = _.map(fileNames, (text) => {
-        text = text.slice(0, 5);
-        return { id: text, text: text };
-      });
-      callback(null, data);
     }
+    var data = _.map(fileNames, (text) => {
+
+      var id = text.slice(0, 5);
+      var filePath = path.join(exports.dataDir, text);
+      return readFilePromise(filePath)
+        .then(fileData => {
+          return { id: id, text: fileData.toString()};
+        });
+    });
+    Promise.all(data)
+      .then((toDolistItem) => {
+        callback(null, toDolistItem);
+      })
+      .catch((err) => {
+        callback(err);
+      });
   });
+
 };
+
+
+// exports.readAllAsync = Promise.promisify(exports.readAll);
 
 exports.readOne = (id, callback) => {
   var filePath = path.join(exports.dataDir, `${id}.txt`);
@@ -49,6 +67,7 @@ exports.readOne = (id, callback) => {
   });
 
 };
+// exports.readOneAsync = Pomise.promisify(exports.readOne);
 
 exports.update = (id, text, callback) => {
 
